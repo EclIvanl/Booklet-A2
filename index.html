@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sing, Watch, Listen: A Video-Song Booklet for A2 Learners</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Fredoka for friendly educational headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            ink: '#1E293B',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Canvas touch behavior */
+    #familyCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    /* Custom Radio Likert Styling */
+    .likert-radio:checked + .likert-label {
+      background-color: #4F46E5;
+      color: #FFFFFF;
+      border-color: #4F46E5;
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+    /* Print Stylesheet so students can Print / Save as Clean PDF */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .unit-section {
+        display: block !important;
+        page-break-after: always;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        margin-bottom: 1.5rem !important;
+      }
+      input[type="text"], textarea, select {
+        border: 1px solid #94A3B8 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 transition-all duration-300">
+    <span id="toastIcon" class="text-emerald-400 text-lg font-bold">✓</span>
+    <p id="toastMessage" class="text-sm font-medium"></p>
+  </div>
+
+  <!-- Confirmation Modal (Replaces confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirmTitle" class="text-xl font-bold text-slate-900 mb-2">Clear all answers?</h3>
+      <p id="confirmBody" class="text-sm text-slate-600 mb-6">This will erase all your saved responses across all units. Are you sure you want to start fresh?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export / Submit Modal -->
+  <div id="submitModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full mb-1">Student Submission</span>
+          <h3 class="text-2xl font-bold text-slate-900">Send Your Booklet Answers</h3>
+        </div>
+        <button id="closeSubmitModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Close">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-4">
+        Review your formatted summary below. You can copy it to paste into Google Classroom, Teams, WhatsApp, or send it directly via Email or PDF.
+      </p>
+
+      <textarea id="exportPreviewText" readonly rows="10" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none mb-5 resize-none"></textarea>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" onclick="copyAnswersToClipboard()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+          <span>📋</span> Copy Text
+        </button>
+        <button type="button" onclick="downloadTxtReport()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm shadow-sm transition">
+          <span>⬇️</span> Download .TXT
+        </button>
+        <button type="button" onclick="sendViaEmail()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition">
+          <span>✉️</span> Send Email
+        </button>
+        <button type="button" onclick="printBooklet()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow-sm transition">
+          <span>🖨️</span> Print / PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header & Progress Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-sm">
+            🎵
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Sing, Watch, Listen</h1>
+            <p class="text-xs text-slate-500">CEFR A2 Digital Video-Song Booklet • Family, Daily Life &amp; School</p>
+          </div>
+        </div>
+
+        <!-- Progress & Quick Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="hidden md:flex flex-col items-end mr-2">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <span>Completion:</span>
+              <span id="progressPercent" class="text-teal-700 font-bold">0%</span>
+            </div>
+            <div class="w-32 h-2 bg-slate-100 rounded-full overflow-hidden mt-1">
+              <div id="progressBar" class="h-full bg-gradient-to-r from-teal-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <span id="saveStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Auto-saved
+          </span>
+
+          <button type="button" onclick="openSubmitModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>📤</span> Submit / Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Pills -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pt-3 pb-1 no-scrollbar" aria-label="Booklet sections">
+        <button type="button" data-tab="all" onclick="switchTab('all')" class="nav-pill active-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-slate-900 text-white">
+          📖 Full Booklet
+        </button>
+        <button type="button" data-tab="unit1" onclick="switchTab('unit1')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-teal-50 hover:text-teal-800">
+          👨‍👩‍👧‍👦 Unit 1: Family
+        </button>
+        <button type="button" data-tab="unit2" onclick="switchTab('unit2')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-amber-50 hover:text-amber-800">
+          ☀️ Unit 2: Daily Life
+        </button>
+        <button type="button" data-tab="unit3" onclick="switchTab('unit3')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-indigo-50 hover:text-indigo-800">
+          🏫 Unit 3: School
+        </button>
+        <button type="button" data-tab="questionnaire" onclick="switchTab('questionnaire')" class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-purple-50 hover:text-purple-800">
+          ⭐ Questionnaire
+        </button>
+        <button type="button" data-tab="teacher" onclick="switchTab('teacher')" class="nav-pill ml-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition border border-slate-200 text-slate-600 hover:bg-slate-100">
+          🍎 Teacher Guide &amp; Credits
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workbook Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- Student Identity Card (Always Visible at Top) -->
+    <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">CEFR Level A2</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Pilot Unit Set • Dec 14, 2026 • Author: Ivan</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Sing, Watch, Listen: Student Workbook</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Watch each video-song on the official British Council website, complete the activities, and send your answers to your teacher.
+          </p>
+        </div>
+        <button type="button" onclick="confirmResetAll()" class="no-print self-start md:self-center px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+          🗑️ Reset Booklet
+        </button>
+      </div>
+
+      <!-- Student Metadata Inputs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="studentName" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Student Full Name *</label>
+          <input type="text" id="studentName" data-save="studentName" placeholder="e.g., María Fernanda López"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+        <div>
+          <label for="studentClass" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Class / Group *</label>
+          <input type="text" id="studentClass" data-save="studentClass" placeholder="e.g., 8th Grade B / A2-Morning"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+        <div>
+          <label for="studentDate" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Date</label>
+          <input type="date" id="studentDate" data-save="studentDate"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+      </div>
+
+      <!-- A2 Friendly Instructions Box -->
+      <div class="mt-5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-start gap-3">
+        <span class="text-xl">💡</span>
+        <div class="text-xs sm:text-sm text-amber-950 space-y-1">
+          <p class="font-semibold">Tips for A2 Learners:</p>
+          <p>Your answers can be <strong>one word</strong>, a <strong>short phrase</strong>, or a <strong>simple sentence</strong>. Prediction questions have no wrong answers! Your work saves automatically on this device.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TEACHER GUIDE & SELECTION CRITERIA (Hidden by default or toggled)
+         ===================================================================== -->
+    <section id="section-teacher" class="unit-section hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-300 space-y-8">
+      <div class="border-b border-slate-200 pb-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white mb-2">Instructor Reference</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Teacher Guide &amp; Selection Criteria</h2>
+          <p class="text-sm text-slate-600 mt-1">Pilot unit set: Family, Daily Life and School • Dec 14, 2026 • Ivan</p>
+        </div>
+        <button type="button" onclick="switchTab('all')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          ← Back to Student Booklet
+        </button>
+      </div>
+
+      <!-- Lesson Stage Timing Table -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-900">Lesson Structure (45–60 minutes per unit)</h3>
+        <p class="text-sm text-slate-600">
+          Each unit uses one video-song and takes about 45 to 60 minutes, or two shorter sessions. The goal is listening comprehension at CEFR A2 (up to A2, never above): understanding short, clear messages about familiar topics. The song is the input; the questions and the shadowing are what make it a lesson.
+        </p>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-3.5">Stage</th>
+                <th class="p-3.5">Minutes</th>
+                <th class="p-3.5">What the learners do</th>
+                <th class="p-3.5">Teacher's role</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3.5 font-semibold">1. Pre-listening</td>
+                <td class="p-3.5">10</td>
+                <td class="p-3.5">Look at the title and the topic, predict, share what they know, preview 5 to 6 key words</td>
+                <td class="p-3.5">Elicit ideas, accept short answers and gestures, write predictions on the board</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="p-3.5 font-semibold">2. While-listening, first time</td>
+                <td class="p-3.5">5</td>
+                <td class="p-3.5">Watch and listen for the general idea</td>
+                <td class="p-3.5">Play the video once, no pauses</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">3. While-listening, second time</td>
+                <td class="p-3.5">10</td>
+                <td class="p-3.5">Listen for specific details and key phrases</td>
+                <td class="p-3.5">Replay, pause at chosen points, check answers in pairs</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="p-3.5 font-semibold">4. Shadowing</td>
+                <td class="p-3.5">10</td>
+                <td class="p-3.5">Repeat 3 short phrases almost at the same time as the audio</td>
+                <td class="p-3.5">Model first, then play the audio; praise rhythm, not perfection</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">5. Post-listening</td>
+                <td class="p-3.5">10 to 15</td>
+                <td class="p-3.5">Answer open questions, talk about their own life, retell the main idea</td>
+                <td class="p-3.5">Ask follow-up questions, give feedback on meaning first</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Working Rules for the A2 Level -->
+      <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-2">
+        <h3 class="text-lg font-bold text-slate-900">Working Rules for the A2 Level</h3>
+        <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1.5">
+          <li>Questions are open, but answers can be one word, a short phrase, or a simple sentence. Accept Spanish for the pre-listening discussion if needed, then push toward English.</li>
+          <li>Prediction questions have no wrong answers. Learners compare their predictions with the video afterwards.</li>
+          <li>Preview the video before class. Check the speed, the accent, any unfamiliar word, and that the link still works. Use the preview checklist in each unit.</li>
+          <li>Shadowing is a complement, not a test. Choose short phrases (3 to 5 words) that learners can say. Play the audio at normal speed; learners whisper first, then speak.</li>
+          <li>Videos are watched on the official site through the link. Nothing is copied or re-uploaded, and credits stay visible.</li>
+        </ul>
+      </div>
+
+      <!-- Song Selection Criteria -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-900">Song Selection Criteria</h3>
+        <p class="text-sm text-slate-600">
+          A video-song enters the booklet only if it passes all five checks below (suitability indicators: vocabulary, pronunciation, speed; Sutton &amp; Webb, 2026).
+        </p>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-3.5">Criterion</th>
+                <th class="p-3.5">What to check</th>
+                <th class="p-3.5">Pass when</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3.5 font-semibold">Vocabulary</td>
+                <td class="p-3.5">Words match everyday topics: family, routines, school</td>
+                <td class="p-3.5">Most words are familiar or can be previewed in 5 to 6 items</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="p-3.5 font-semibold">Pronunciation</td>
+                <td class="p-3.5">Singer is clear; little blending or reduced sound</td>
+                <td class="p-3.5">Learners can pick out most words at normal speed</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">Speed</td>
+                <td class="p-3.5">Tempo and amount of text per line</td>
+                <td class="p-3.5">Slow to moderate; pauses between lines</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="p-3.5 font-semibold">Visual support</td>
+                <td class="p-3.5">Images show the meaning of the words</td>
+                <td class="p-3.5">A learner can follow the topic with the sound off</td>
+              </tr>
+              <tr>
+                <td class="p-3.5 font-semibold">Source and rights</td>
+                <td class="p-3.5">Official, free to watch, credited</td>
+                <td class="p-3.5">Linked from the publisher's own site; no copying</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Teacher Preview Checklists (Interactive for Teacher Prep) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-200 space-y-2.5">
+          <h4 class="font-bold text-teal-900">Unit 1 Preview Checklist</h4>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u1_1" class="mt-0.5 rounded text-teal-600" /> Open link &amp; confirm video plays on school network.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u1_2" class="mt-0.5 rounded text-teal-600" /> Note level shown on page and video length.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u1_3" class="mt-0.5 rounded text-teal-600" /> Write down unfamiliar words for preview list.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u1_4" class="mt-0.5 rounded text-teal-600" /> Choose 3 short shadowing phrases (3–5 words).</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u1_5" class="mt-0.5 rounded text-teal-600" /> Decide 2–3 pause points for second listening.</label>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+          <h4 class="font-bold text-amber-900">Unit 2 Preview Checklist</h4>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u2_1" class="mt-0.5 rounded text-amber-600" /> Watch video once &amp; note morning actions.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u2_2" class="mt-0.5 rounded text-amber-600" /> Update key words list to match video actions.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u2_3" class="mt-0.5 rounded text-amber-600" /> Download song words PDF for shadowing phrases.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u2_4" class="mt-0.5 rounded text-amber-600" /> Decide whether to use site's extra worksheet.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u2_5" class="mt-0.5 rounded text-amber-600" /> Check speed; plan 3rd listening if fast.</label>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2.5">
+          <h4 class="font-bold text-indigo-900">Unit 3 Preview Checklist</h4>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u3_1" class="mt-0.5 rounded text-indigo-600" /> Watch video &amp; note classroom objects/phrases.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u3_2" class="mt-0.5 rounded text-indigo-600" /> Update key words list to match the video.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u3_3" class="mt-0.5 rounded text-indigo-600" /> Note level shown on page and video length.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u3_4" class="mt-0.5 rounded text-indigo-600" /> Choose 3 short classroom phrases for shadowing.</label>
+          <label class="flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" data-save="t_u3_5" class="mt-0.5 rounded text-indigo-600" /> Plan one role-play for the end: teacher &amp; students.</label>
+        </div>
+      </div>
+
+      <!-- Sources, Credits & Pedagogical References -->
+      <div class="border-t border-slate-200 pt-6 space-y-4">
+        <h3 class="text-lg font-bold text-slate-900">Sources, Credits &amp; Pedagogical References</h3>
+        <p class="text-xs text-slate-600">
+          The videos stay on the publisher's site and are opened through official links. This booklet does not copy lyrics, transcripts or video.
+        </p>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-3">Video-song</th>
+                <th class="p-3">Publisher and credit</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-3 font-semibold">What is a family?</td>
+                <td class="p-3">LearnEnglish Kids, British Council</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">This is the way</td>
+                <td class="p-3">LearnEnglish Kids, British Council; song developed by Cambridge English Online</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold">Quiet, please</td>
+                <td class="p-3">LearnEnglish Kids, British Council; lyrics by Kim Ashmore, animation by Cambridge English Online</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs text-slate-600 space-y-1.5 pt-2">
+          <p class="font-bold text-slate-800">Pedagogical references used for the design of the activities:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Hamada, Y. (2025). Developing a new shadowing procedure for listening vocabulary: Selective shadowing. <em>Innovation in Language Learning and Teaching</em>, 19(2), 122-135.</li>
+            <li>Madani, B. S., &amp; Kheirzadeh, S. (2022). The impact of pre-listening activities on EFL learners' listening comprehension. <em>International Journal of Listening</em>, 36(1), 53-67.</li>
+            <li>Qasserras, L. (2024). Systematic review of effective teaching listening practices in ESL/EFL settings. <em>European Journal of English Language Teaching</em>, 9(6).</li>
+            <li>Sutton, D., &amp; Webb, S. (2026). The effects of audiovisual input on second language learning: A meta-analysis. <em>Studies in Second Language Acquisition</em>, 48(2), 571-595.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         UNIT 1: FAMILY
+         ===================================================================== -->
+    <article id="section-unit1" class="unit-section bg-white rounded-3xl shadow-sm border border-teal-200/80 overflow-hidden">
+      <!-- Unit 1 Header Banner -->
+      <div class="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/20 uppercase tracking-wider mb-2">Unit 1 • Family</span>
+            <h2 class="text-2xl sm:text-3xl font-bold">Video-song: <em>What is a family?</em></h2>
+            <p class="text-teal-50 text-sm mt-1">Publisher: LearnEnglish Kids, British Council (free to watch on the official site)</p>
+          </div>
+          <a href="https://learnenglishkids.britishcouncil.org/listen-watch/songs/what-family" target="_blank" rel="noopener noreferrer"
+            class="no-print inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-teal-800 hover:bg-teal-50 font-bold text-sm shadow-md transition">
+            <span>▶️</span> Watch Official Video
+          </a>
+        </div>
+
+        <!-- Topic & Speaking Goal Pills -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6 pt-5 border-t border-white/20 text-sm">
+          <div class="bg-white/10 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold uppercase text-teal-100">Topic</span>
+            <span class="font-medium">Family members and what a family is like</span>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold uppercase text-teal-100">Speaking Goal</span>
+            <span class="font-medium">Say who is in my family with <em>"I have..."</em> and <em>"My ... is ..."</em></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit 1 Body -->
+      <div class="p-6 sm:p-8 space-y-8">
+
+        <!-- Key Words Preview -->
+        <div class="bg-teal-50/60 rounded-2xl p-5 border border-teal-200/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-teal-950">🔑 Key Words to Preview</h3>
+            <span class="text-xs text-teal-700 font-medium">Tap the words you already know!</span>
+          </div>
+          <div class="flex flex-wrap gap-2" id="u1-vocab-list">
+            <!-- Interactive Vocab Toggle Chips -->
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_mother" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">mother</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_father" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">father</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_parents" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">parents</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_sister" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">sister</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_brother" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">brother</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_grandmother" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">grandmother</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_grandfather" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">grandfather</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u1_kw_family" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-teal-200 text-slate-700 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition shadow-2xs">family</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 1. Before Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-sm">1</span>
+            <h3 class="text-xl font-bold text-slate-900">Before listening</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u1_pre_1" class="block text-sm font-semibold text-slate-800">1. Read the title of the song. What do you think the song is about?</label>
+              <textarea id="u1_pre_1" data-save="u1_pre_1" rows="2" placeholder="Write your prediction..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_pre_2" class="block text-sm font-semibold text-slate-800">2. Who is in your family? Tell your partner. (My mother, my brother...)</label>
+              <textarea id="u1_pre_2" data-save="u1_pre_2" rows="2" placeholder="My mother, my..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_pre_3" class="block text-sm font-semibold text-slate-800">3. What do you think we will see in the video? Who will sing?</label>
+              <textarea id="u1_pre_3" data-save="u1_pre_3" rows="2" placeholder="I think we will see..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_pre_4" class="block text-sm font-semibold text-slate-800">4. Look at the key words. Which ones do you know? Which ones are new?</label>
+              <textarea id="u1_pre_4" data-save="u1_pre_4" rows="2" placeholder="I know... / New words:..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. While Listening: First Time -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-sm">2</span>
+              <h3 class="text-xl font-bold text-slate-900">While listening: first time</h3>
+            </div>
+            <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">👀 Watch and listen first. Write after watching!</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="u1_w1_1" class="block text-sm font-semibold text-slate-800">1. What is the song about? Say it in one sentence or in a few words.</label>
+              <textarea id="u1_w1_1" data-save="u1_w1_1" rows="2" placeholder="The song is about..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_w1_2" class="block text-sm font-semibold text-slate-800">2. Who or what do you see in the video?</label>
+              <textarea id="u1_w1_2" data-save="u1_w1_2" rows="2" placeholder="I see..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_w1_3" class="block text-sm font-semibold text-slate-800">3. Was your prediction right? What was different?</label>
+              <textarea id="u1_w1_3" data-save="u1_w1_3" rows="2" placeholder="Yes / No, because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. While Listening: Second Time -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-sm">3</span>
+              <h3 class="text-xl font-bold text-slate-900">While listening: second time</h3>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">✍️ Listen again. Write what you hear.</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u1_w2_1" class="block text-sm font-semibold text-slate-800">1. Which family words do you hear? Write 3 or more.</label>
+              <textarea id="u1_w2_1" data-save="u1_w2_1" rows="2" placeholder="1) ... 2) ... 3) ..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_w2_2" class="block text-sm font-semibold text-slate-800">2. Which family member do you see or hear first?</label>
+              <textarea id="u1_w2_2" data-save="u1_w2_2" rows="2" placeholder="First I see/hear..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_w2_3" class="block text-sm font-semibold text-slate-800">3. Does the song talk about one kind of family or different families? How do you know?</label>
+              <textarea id="u1_w2_3" data-save="u1_w2_3" rows="2" placeholder="Different families / one kind, because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_w2_4" class="block text-sm font-semibold text-slate-800">4. Which word or phrase did you like or find difficult?</label>
+              <textarea id="u1_w2_4" data-save="u1_w2_4" rows="2" placeholder="I liked... / Difficult:..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Shadowing -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-teal-600 text-white font-bold flex items-center justify-center text-sm">4</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Shadowing Practice</h3>
+              <p class="text-xs text-slate-500">Check each step as you practice with your teacher and partner.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-teal-400 transition">
+              <input type="checkbox" data-save="u1_sh_1" class="mt-1 w-4 h-4 rounded text-teal-600" />
+              <span><strong>1.</strong> Listen to your 3 chosen phrases two times. Do not speak.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-teal-400 transition">
+              <input type="checkbox" data-save="u1_sh_2" class="mt-1 w-4 h-4 rounded text-teal-600" />
+              <span><strong>2.</strong> Whisper the phrase with the singer. Copy the rhythm and the stress.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-teal-400 transition">
+              <input type="checkbox" data-save="u1_sh_3" class="mt-1 w-4 h-4 rounded text-teal-600" />
+              <span><strong>3.</strong> Say the phrase out loud at the same time as the audio.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-teal-400 transition">
+              <input type="checkbox" data-save="u1_sh_4" class="mt-1 w-4 h-4 rounded text-teal-600" />
+              <span><strong>4.</strong> Work with a partner: one shadows, the other listens and gives one tip (louder, slower, clearer).</span>
+            </label>
+          </div>
+          <div>
+            <label for="u1_sh_phrases" class="block text-xs font-bold text-slate-600 mb-1">Write your 3 shadowing phrases &amp; your partner's tip (optional):</label>
+            <input type="text" id="u1_sh_phrases" data-save="u1_sh_phrases" placeholder="Phrase 1... / Partner tip: speak clearer" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-teal-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- 5. After Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-sm">5</span>
+            <h3 class="text-xl font-bold text-slate-900">After listening</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u1_post_1" class="block text-sm font-semibold text-slate-800">1. What is a family? Answer in your own words.</label>
+              <textarea id="u1_post_1" data-save="u1_post_1" rows="2" placeholder="A family is..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_post_2" class="block text-sm font-semibold text-slate-800">2. Is your family like the family in the video? How is it the same? How is it different?</label>
+              <textarea id="u1_post_2" data-save="u1_post_2" rows="2" placeholder="The same:... / Different:..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_post_3" class="block text-sm font-semibold text-slate-800">3. Who do you live with? What do you do together at the weekend?</label>
+              <textarea id="u1_post_3" data-save="u1_post_3" rows="2" placeholder="I live with... At the weekend, we..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u1_post_5" class="block text-sm font-semibold text-slate-800">5. Which person in your family is the funniest or the kindest? Why?</label>
+              <textarea id="u1_post_5" data-save="u1_post_5" rows="2" placeholder="My ... is the funniest/kindest because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-teal-500 outline-none transition"></textarea>
+            </div>
+          </div>
+
+          <!-- Question 4: Interactive Drawing Pad + 3 Sentences -->
+          <div class="p-5 rounded-2xl bg-teal-50/40 border border-teal-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-sm font-bold text-slate-900">4. Draw your family. Write or say 3 sentences about it.</label>
+              <!-- Drawing Tools -->
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="setBrushColor('#0F172A')" class="w-6 h-6 rounded-full bg-slate-900 border-2 border-white shadow-xs" title="Black"></button>
+                <button type="button" onclick="setBrushColor('#0D9488')" class="w-6 h-6 rounded-full bg-teal-600 border-2 border-white shadow-xs" title="Teal"></button>
+                <button type="button" onclick="setBrushColor('#E11D48')" class="w-6 h-6 rounded-full bg-rose-600 border-2 border-white shadow-xs" title="Red"></button>
+                <button type="button" onclick="setBrushColor('#2563EB')" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-white shadow-xs" title="Blue"></button>
+                <button type="button" onclick="setBrushColor('#D97706')" class="w-6 h-6 rounded-full bg-amber-600 border-2 border-white shadow-xs" title="Orange"></button>
+                <button type="button" onclick="setBrushColor('#FFFFFF')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100">Eraser</button>
+                <button type="button" onclick="clearFamilyCanvas()" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-100">Clear Pad</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              <div class="w-full bg-white rounded-2xl border-2 border-dashed border-teal-300 overflow-hidden relative">
+                <canvas id="familyCanvas" class="w-full h-56 block bg-white"></canvas>
+                <span class="pointer-events-none absolute bottom-2 right-3 text-[11px] text-slate-400">Draw with mouse or finger</span>
+              </div>
+              <div class="space-y-2.5">
+                <p class="text-xs font-semibold text-teal-800">Write 3 sentences about your family (Use <em>I have...</em> and <em>My ... is ...</em>):</p>
+                <input type="text" data-save="u1_draw_s1" placeholder="Sentence 1: I have..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-teal-500 outline-none" />
+                <input type="text" data-save="u1_draw_s2" placeholder="Sentence 2: My ... is..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-teal-500 outline-none" />
+                <input type="text" data-save="u1_draw_s3" placeholder="Sentence 3: We like..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-teal-500 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 1 Can-Do Check -->
+        <div class="bg-gradient-to-r from-teal-50 to-emerald-50 rounded-2xl p-5 border border-teal-200">
+          <h4 class="text-base font-bold text-teal-950 mb-3">✅ Unit 1 Can-do check (Tick after finishing Unit 1)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-teal-100 cursor-pointer">
+              <input type="checkbox" data-save="u1_cando_1" class="w-4 h-4 rounded text-teal-600" />
+              <span>I can say what the song is about.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-teal-100 cursor-pointer">
+              <input type="checkbox" data-save="u1_cando_2" class="w-4 h-4 rounded text-teal-600" />
+              <span>I can find 3 important words.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-teal-100 cursor-pointer">
+              <input type="checkbox" data-save="u1_cando_3" class="w-4 h-4 rounded text-teal-600" />
+              <span>I can answer simple questions about the song.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-teal-100 cursor-pointer">
+              <input type="checkbox" data-save="u1_cando_4" class="w-4 h-4 rounded text-teal-600" />
+              <span>I can say a short sentence about my own life with the new words.</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         UNIT 2: DAILY LIFE
+         ===================================================================== -->
+    <article id="section-unit2" class="unit-section bg-white rounded-3xl shadow-sm border border-amber-200/80 overflow-hidden">
+      <!-- Unit 2 Header Banner -->
+      <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/20 uppercase tracking-wider mb-2">Unit 2 • Daily Life</span>
+            <h2 class="text-2xl sm:text-3xl font-bold">Video-song: <em>This is the way</em></h2>
+            <p class="text-amber-50 text-sm mt-1">Publisher: LearnEnglish Kids, British Council • Developed by Cambridge English Online (Level 1)</p>
+          </div>
+          <a href="https://learnenglishkids.britishcouncil.org/listen-watch/songs/way" target="_blank" rel="noopener noreferrer"
+            class="no-print inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-amber-800 hover:bg-amber-50 font-bold text-sm shadow-md transition">
+            <span>▶️</span> Watch Official Video
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6 pt-5 border-t border-white/20 text-sm">
+          <div class="bg-white/15 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold uppercase text-amber-100">Topic</span>
+            <span class="font-medium">Things people do in the morning</span>
+          </div>
+          <div class="bg-white/15 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold uppercase text-amber-100">Speaking Goal</span>
+            <span class="font-medium">Say my morning in order: <em>First, then, after that</em></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit 2 Body -->
+      <div class="p-6 sm:p-8 space-y-8">
+
+        <!-- Key Words Preview -->
+        <div class="bg-amber-50/70 rounded-2xl p-5 border border-amber-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-amber-950">🔑 Key Words to Preview</h3>
+            <span class="text-xs text-amber-800 font-medium">Tap the actions you do every day!</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_wakeup" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">wake up</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_getup" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">get up</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_wash" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">wash</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_brush" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">brush my teeth</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_dressed" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">get dressed</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_breakfast" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">have breakfast</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u2_kw_school" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-amber-200 text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition shadow-2xs">go to school</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 1. Before Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm">1</span>
+            <h3 class="text-xl font-bold text-slate-900">Before listening</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u2_pre_1" class="block text-sm font-semibold text-slate-800">1. What do you do in the morning? Tell your partner.</label>
+              <textarea id="u2_pre_1" data-save="u2_pre_1" rows="2" placeholder="In the morning, I..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_pre_2" class="block text-sm font-semibold text-slate-800">2. What do you do first? What do you do last before you leave home?</label>
+              <textarea id="u2_pre_2" data-save="u2_pre_2" rows="2" placeholder="First I... / Last I..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_pre_3" class="block text-sm font-semibold text-slate-800">3. Read the title of the song. What do you think we will see in the video?</label>
+              <textarea id="u2_pre_3" data-save="u2_pre_3" rows="2" placeholder="I think we will see..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_pre_4" class="block text-sm font-semibold text-slate-800">4. Look at the key words. Which ones do you do every day?</label>
+              <textarea id="u2_pre_4" data-save="u2_pre_4" rows="2" placeholder="Every day I..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. While Listening: First Time -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm">2</span>
+              <h3 class="text-xl font-bold text-slate-900">While listening: first time</h3>
+            </div>
+            <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">👀 Watch and listen first. Write after watching!</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="u2_w1_1" class="block text-sm font-semibold text-slate-800">1. What is the song about?</label>
+              <textarea id="u2_w1_1" data-save="u2_w1_1" rows="2" placeholder="The song is about..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_w1_2" class="block text-sm font-semibold text-slate-800">2. Is it morning, afternoon or night? How do you know?</label>
+              <textarea id="u2_w1_2" data-save="u2_w1_2" rows="2" placeholder="It is... because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_w1_3" class="block text-sm font-semibold text-slate-800">3. Which actions can you see in the video?</label>
+              <textarea id="u2_w1_3" data-save="u2_w1_3" rows="2" placeholder="I can see..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. While Listening: Second Time -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm">3</span>
+              <h3 class="text-xl font-bold text-slate-900">While listening: second time</h3>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">✍️ Listen again. Write or number what you hear.</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u2_w2_1" class="block text-sm font-semibold text-slate-800">1. Which morning actions do you hear? Write 3 or more.</label>
+              <textarea id="u2_w2_1" data-save="u2_w2_1" rows="3" placeholder="1) ... 2) ... 3) ..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+
+            <!-- Interactive Numbering Widget for Question 2 -->
+            <div class="space-y-2 bg-amber-50/40 p-3.5 rounded-2xl border border-amber-200/70">
+              <label class="block text-sm font-semibold text-slate-800">2. Put the actions in the order of the video: 1, 2, 3...</label>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200">
+                  <input type="number" min="1" max="10" data-save="u2_ord_wash" placeholder="#" class="w-11 p-1 rounded border border-slate-300 text-center font-bold" />
+                  <span>wash face / hands</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200">
+                  <input type="number" min="1" max="10" data-save="u2_ord_teeth" placeholder="#" class="w-11 p-1 rounded border border-slate-300 text-center font-bold" />
+                  <span>brush teeth</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200">
+                  <input type="number" min="1" max="10" data-save="u2_ord_dressed" placeholder="#" class="w-11 p-1 rounded border border-slate-300 text-center font-bold" />
+                  <span>get dressed</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200">
+                  <input type="number" min="1" max="10" data-save="u2_ord_school" placeholder="#" class="w-11 p-1 rounded border border-slate-300 text-center font-bold" />
+                  <span>go to school</span>
+                </div>
+              </div>
+              <input type="text" data-save="u2_w2_2_extra" placeholder="Other actions in order (1, 2, 3...):" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs outline-none" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="u2_w2_3" class="block text-sm font-semibold text-slate-800">3. Which action do you do too? Which do you not do?</label>
+              <textarea id="u2_w2_3" data-save="u2_w2_3" rows="2" placeholder="I do... / I don't..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_w2_4" class="block text-sm font-semibold text-slate-800">4. Which action is new for you in English?</label>
+              <textarea id="u2_w2_4" data-save="u2_w2_4" rows="2" placeholder="New action:..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Shadowing -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-amber-600 text-white font-bold flex items-center justify-center text-sm">4</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Shadowing Practice</h3>
+              <p class="text-xs text-slate-500">Show the movement while you shadow so the meaning stays with the sound!</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" data-save="u2_sh_1" class="mt-1 w-4 h-4 rounded text-amber-600" />
+              <span><strong>1.</strong> Listen to your 3 chosen phrases two times. Do not speak.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" data-save="u2_sh_2" class="mt-1 w-4 h-4 rounded text-amber-600" />
+              <span><strong>2.</strong> Whisper the phrase with the singer. Copy the rhythm and the beat.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" data-save="u2_sh_3" class="mt-1 w-4 h-4 rounded text-amber-600" />
+              <span><strong>3.</strong> Say the phrase out loud at the same time as the audio.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-amber-400 transition">
+              <input type="checkbox" data-save="u2_sh_4" class="mt-1 w-4 h-4 rounded text-amber-600" />
+              <span><strong>4.</strong> Add an action: show the movement while you shadow.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. After Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-sm">5</span>
+            <h3 class="text-xl font-bold text-slate-900">After listening</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u2_post_1" class="block text-sm font-semibold text-slate-800">1. What do you do first in the morning? And then? And after that?</label>
+              <textarea id="u2_post_1" data-save="u2_post_1" rows="2" placeholder="First... Then... After that..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_post_2" class="block text-sm font-semibold text-slate-800">2. What time do you get up on school days? And on Saturday?</label>
+              <textarea id="u2_post_2" data-save="u2_post_2" rows="2" placeholder="On school days at... / On Saturday at..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_post_3" class="block text-sm font-semibold text-slate-800">3. Is your morning the same as the morning in the video? What is different?</label>
+              <textarea id="u2_post_3" data-save="u2_post_3" rows="2" placeholder="Yes / No, what is different is..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u2_post_5" class="block text-sm font-semibold text-slate-800">5. Which part of the day do you like best: morning, afternoon or night? Why?</label>
+              <textarea id="u2_post_5" data-save="u2_post_5" rows="2" placeholder="I like... best because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-amber-500 outline-none transition"></textarea>
+            </div>
+          </div>
+
+          <!-- Question 4: Structured Sequence Sentences -->
+          <div class="p-5 rounded-2xl bg-amber-50/40 border border-amber-200 space-y-3">
+            <label class="block text-sm font-bold text-slate-900">4. Tell your partner about your morning in 4 sentences. Use <em>First, Then, After that, Finally</em>.</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200">
+                <span class="text-xs font-bold text-amber-800 w-20">First,</span>
+                <input type="text" data-save="u2_seq_1" placeholder="I wake up at 6:30." class="w-full text-sm outline-none" />
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200">
+                <span class="text-xs font-bold text-amber-800 w-20">Then,</span>
+                <input type="text" data-save="u2_seq_2" placeholder="I wash my face and brush my teeth." class="w-full text-sm outline-none" />
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200">
+                <span class="text-xs font-bold text-amber-800 w-20">After that,</span>
+                <input type="text" data-save="u2_seq_3" placeholder="I get dressed and have breakfast." class="w-full text-sm outline-none" />
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200">
+                <span class="text-xs font-bold text-amber-800 w-20">Finally,</span>
+                <input type="text" data-save="u2_seq_4" placeholder="I go to school." class="w-full text-sm outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 2 Can-Do Check -->
+        <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-5 border border-amber-200">
+          <h4 class="text-base font-bold text-amber-950 mb-3">✅ Unit 2 Can-do check (Tick after finishing Unit 2)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-amber-100 cursor-pointer">
+              <input type="checkbox" data-save="u2_cando_1" class="w-4 h-4 rounded text-amber-600" />
+              <span>I can say what the song is about.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-amber-100 cursor-pointer">
+              <input type="checkbox" data-save="u2_cando_2" class="w-4 h-4 rounded text-amber-600" />
+              <span>I can find 3 important words.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-amber-100 cursor-pointer">
+              <input type="checkbox" data-save="u2_cando_3" class="w-4 h-4 rounded text-amber-600" />
+              <span>I can answer simple questions about the song.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-amber-100 cursor-pointer">
+              <input type="checkbox" data-save="u2_cando_4" class="w-4 h-4 rounded text-amber-600" />
+              <span>I can say a short sentence about my own life with the new words.</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         UNIT 3: SCHOOL
+         ===================================================================== -->
+    <article id="section-unit3" class="unit-section bg-white rounded-3xl shadow-sm border border-indigo-200/80 overflow-hidden">
+      <!-- Unit 3 Header Banner -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/20 uppercase tracking-wider mb-2">Unit 3 • School</span>
+            <h2 class="text-2xl sm:text-3xl font-bold">Video-song: <em>Quiet, please</em></h2>
+            <p class="text-indigo-100 text-sm mt-1">Publisher: LearnEnglish Kids, British Council • Lyrics by Kim Ashmore, animation by Cambridge English Online</p>
+          </div>
+          <a href="https://learnenglishkids.britishcouncil.org/listen-watch/songs/quiet-please" target="_blank" rel="noopener noreferrer"
+            class="no-print inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-indigo-800 hover:bg-indigo-50 font-bold text-sm shadow-md transition">
+            <span>▶️</span> Watch Official Video
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-6 pt-5 border-t border-white/20 text-sm">
+          <div class="bg-white/15 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold uppercase text-indigo-100">Topic</span>
+            <span class="font-medium">Classroom words and phrases</span>
+          </div>
+          <div class="bg-white/15 rounded-2xl p-3.5">
+            <span class="block text-xs font-bold uppercase text-indigo-100">Speaking Goal</span>
+            <span class="font-medium">Say what I have in my classroom and what my teacher says</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unit 3 Body -->
+      <div class="p-6 sm:p-8 space-y-8">
+
+        <!-- Key Words Preview -->
+        <div class="bg-indigo-50/60 rounded-2xl p-5 border border-indigo-200/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-lg font-bold text-indigo-950">🔑 Key Words to Preview</h3>
+            <span class="text-xs text-indigo-700 font-medium">Tap the words you already know!</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_classroom" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">classroom</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_teacher" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">teacher</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_student" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">student</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_book" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">book</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_pencil" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">pencil</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_desk" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">desk</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_quiet" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">quiet</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_listen" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">listen</span>
+            </label>
+            <label class="cursor-pointer select-none">
+              <input type="checkbox" data-save="u3_kw_homework" class="peer sr-only" />
+              <span class="inline-block px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-indigo-200 text-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition shadow-2xs">homework</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 1. Before Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm">1</span>
+            <h3 class="text-xl font-bold text-slate-900">Before listening</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u3_pre_1" class="block text-sm font-semibold text-slate-800">1. What things do you have in your classroom? What do you take to school?</label>
+              <textarea id="u3_pre_1" data-save="u3_pre_1" rows="2" placeholder="In my classroom I have... / I take..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_pre_2" class="block text-sm font-semibold text-slate-800">2. What does your teacher say in class? Say two phrases.</label>
+              <textarea id="u3_pre_2" data-save="u3_pre_2" rows="2" placeholder="1) ... 2) ..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_pre_3" class="block text-sm font-semibold text-slate-800">3. Read the title of the song. What do you think the teacher wants?</label>
+              <textarea id="u3_pre_3" data-save="u3_pre_3" rows="2" placeholder="The teacher wants..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_pre_4" class="block text-sm font-semibold text-slate-800">4. What do you think will happen in the video?</label>
+              <textarea id="u3_pre_4" data-save="u3_pre_4" rows="2" placeholder="I think..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. While Listening: First Time -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm">2</span>
+              <h3 class="text-xl font-bold text-slate-900">While listening: first time</h3>
+            </div>
+            <span class="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">👀 Watch and listen first. Write after watching!</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="u3_w1_1" class="block text-sm font-semibold text-slate-800">1. What is the song about?</label>
+              <textarea id="u3_w1_1" data-save="u3_w1_1" rows="2" placeholder="The song is about..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_w1_2" class="block text-sm font-semibold text-slate-800">2. Where are the people in the video?</label>
+              <textarea id="u3_w1_2" data-save="u3_w1_2" rows="2" placeholder="They are in..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_w1_3" class="block text-sm font-semibold text-slate-800">3. Who is talking or singing: a teacher, students, or both?</label>
+              <textarea id="u3_w1_3" data-save="u3_w1_3" rows="2" placeholder="A teacher / students / both..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. While Listening: Second Time -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm">3</span>
+              <h3 class="text-xl font-bold text-slate-900">While listening: second time</h3>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">✍️ Listen again. Write what you hear.</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u3_w2_1" class="block text-sm font-semibold text-slate-800">1. Which classroom objects or words do you hear? Write 3 or more.</label>
+              <textarea id="u3_w2_1" data-save="u3_w2_1" rows="2" placeholder="1) ... 2) ... 3) ..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_w2_2" class="block text-sm font-semibold text-slate-800">2. What does the teacher want the students to do?</label>
+              <textarea id="u3_w2_2" data-save="u3_w2_2" rows="2" placeholder="The teacher wants them to..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_w2_3" class="block text-sm font-semibold text-slate-800">3. What do the students do in the video?</label>
+              <textarea id="u3_w2_3" data-save="u3_w2_3" rows="2" placeholder="The students..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_w2_4" class="block text-sm font-semibold text-slate-800">4. Which phrase do you use in your own class?</label>
+              <textarea id="u3_w2_4" data-save="u3_w2_4" rows="2" placeholder="In my class we say..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Shadowing -->
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm">4</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Shadowing Practice</h3>
+              <p class="text-xs text-slate-500">Copy the stress on strong words and act out teacher &amp; student roles!</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+              <input type="checkbox" data-save="u3_sh_1" class="mt-1 w-4 h-4 rounded text-indigo-600" />
+              <span><strong>1.</strong> Listen to your 3 chosen phrases two times. Do not speak.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+              <input type="checkbox" data-save="u3_sh_2" class="mt-1 w-4 h-4 rounded text-indigo-600" />
+              <span><strong>2.</strong> Whisper each phrase with the audio. Copy the stress on strong words.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+              <input type="checkbox" data-save="u3_sh_3" class="mt-1 w-4 h-4 rounded text-indigo-600" />
+              <span><strong>3.</strong> Say each phrase out loud at the same time as the audio.</span>
+            </label>
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+              <input type="checkbox" data-save="u3_sh_4" class="mt-1 w-4 h-4 rounded text-indigo-600" />
+              <span><strong>4.</strong> Change roles: one learner is the teacher and says the phrase, the other is the student and shows the action.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 5. After Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-800 font-bold flex items-center justify-center text-sm">5</span>
+            <h3 class="text-xl font-bold text-slate-900">After listening</h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="u3_post_1" class="block text-sm font-semibold text-slate-800">1. Is your classroom like the classroom in the video? How is it the same? How is it different?</label>
+              <textarea id="u3_post_1" data-save="u3_post_1" rows="2" placeholder="The same:... / Different:..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_post_2" class="block text-sm font-semibold text-slate-800">2. What are the rules in your class? Say two.</label>
+              <textarea id="u3_post_2" data-save="u3_post_2" rows="2" placeholder="Rule 1:... Rule 2:..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_post_3" class="block text-sm font-semibold text-slate-800">3. What is your favourite subject? Why?</label>
+              <textarea id="u3_post_3" data-save="u3_post_3" rows="2" placeholder="My favourite subject is... because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="u3_post_4" class="block text-sm font-semibold text-slate-800">4. What is in your school bag today?</label>
+              <textarea id="u3_post_4" data-save="u3_post_4" rows="2" placeholder="In my school bag I have..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 outline-none transition"></textarea>
+            </div>
+          </div>
+
+          <!-- Question 5: Role-Play Phrases -->
+          <div class="p-5 rounded-2xl bg-indigo-50/40 border border-indigo-200 space-y-3">
+            <label class="block text-sm font-bold text-slate-900">5. Role-play: work in pairs. One is the teacher, one is the student. Write 3 phrases from the song you used:</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" data-save="u3_rp_1" placeholder="Phrase 1 (e.g., Quiet, please!)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm outline-none" />
+              <input type="text" data-save="u3_rp_2" placeholder="Phrase 2 (e.g., Open your books)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm outline-none" />
+              <input type="text" data-save="u3_rp_3" placeholder="Phrase 3..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-indigo-200 text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit 3 Can-Do Check -->
+        <div class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-2xl p-5 border border-indigo-200">
+          <h4 class="text-base font-bold text-indigo-950 mb-3">✅ Unit 3 Can-do check (Tick after finishing Unit 3)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-indigo-100 cursor-pointer">
+              <input type="checkbox" data-save="u3_cando_1" class="w-4 h-4 rounded text-indigo-600" />
+              <span>I can say what the song is about.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-indigo-100 cursor-pointer">
+              <input type="checkbox" data-save="u3_cando_2" class="w-4 h-4 rounded text-indigo-600" />
+              <span>I can find 3 important words.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-indigo-100 cursor-pointer">
+              <input type="checkbox" data-save="u3_cando_3" class="w-4 h-4 rounded text-indigo-600" />
+              <span>I can answer simple questions about the song.</span>
+            </label>
+            <label class="flex items-center gap-2.5 bg-white/80 p-3 rounded-xl border border-indigo-100 cursor-pointer">
+              <input type="checkbox" data-save="u3_cando_4" class="w-4 h-4 rounded text-indigo-600" />
+              <span>I can say a short sentence about my own life with the new words.</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- =====================================================================
+         STUDENT QUESTIONNAIRE
+         ===================================================================== -->
+    <section id="section-questionnaire" class="unit-section bg-white rounded-3xl shadow-sm border border-purple-200/80 overflow-hidden">
+      <div class="bg-gradient-to-r from-purple-700 to-indigo-700 text-white p-6 sm:p-8">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/20 uppercase tracking-wider mb-2">End of Booklet • Feedback</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">Student Questionnaire</h2>
+        <p class="text-purple-100 text-sm mt-1">
+          Complete this after finishing the three units. Select one number for each sentence:
+        </p>
+        <div class="flex flex-wrap gap-2 mt-4 text-xs font-semibold">
+          <span class="bg-white/15 px-3 py-1.5 rounded-xl">1 = I strongly disagree</span>
+          <span class="bg-white/15 px-3 py-1.5 rounded-xl">2 = I disagree</span>
+          <span class="bg-white/15 px-3 py-1.5 rounded-xl">3 = I am not sure</span>
+          <span class="bg-white/15 px-3 py-1.5 rounded-xl">4 = I agree</span>
+          <span class="bg-white/15 px-3 py-1.5 rounded-xl">5 = I strongly agree</span>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-8">
+        <!-- Likert Scale Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-3.5 w-36">Area</th>
+                <th class="p-3.5">Sentence</th>
+                <th class="p-3.5 text-center w-64">Your Rating (1 to 5)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200" id="likertTableBody">
+              <!-- Rows injected cleanly via JS for 8 exact PDF items -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Open Questions -->
+        <div class="space-y-4">
+          <h3 class="text-xl font-bold text-slate-900">Open Questions</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="q_open_1" class="block text-sm font-semibold text-slate-800">1. Which song did you like most? Why?</label>
+              <textarea id="q_open_1" data-save="q_open_1" rows="3" placeholder="I liked... most because..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-purple-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="q_open_2" class="block text-sm font-semibold text-slate-800">2. What was difficult for you in the songs or the activities?</label>
+              <textarea id="q_open_2" data-save="q_open_2" rows="3" placeholder="It was difficult to..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-purple-500 outline-none transition"></textarea>
+            </div>
+            <div class="space-y-1.5">
+              <label for="q_open_3" class="block text-sm font-semibold text-slate-800">3. What would you change to make the activities better?</label>
+              <textarea id="q_open_3" data-save="q_open_3" rows="3" placeholder="I would change..." class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-purple-500 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Submit Call-to-Action -->
+        <div class="no-print bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
+          <div>
+            <h3 class="text-xl font-bold">Finished your booklet? 🎉</h3>
+            <p class="text-slate-300 text-sm mt-1">Export your answers as a text file, copy them to send to your teacher, or print/save as PDF.</p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button type="button" onclick="openSubmitModal()" class="px-6 py-3.5 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm shadow-md transition">
+              📤 Review &amp; Send Answers
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Credits -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500 space-y-1">
+    <p class="font-semibold text-slate-700">Sing, Watch, Listen: a video-song booklet for A2 learners • Pilot unit set: Family, Daily Life and School (Dec 14, 2026 • Ivan)</p>
+    <p>Videos credited to LearnEnglish Kids, British Council &amp; Cambridge English Online. Links open official publisher pages.</p>
+  </footer>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    const STORAGE_KEY = 'sing_watch_listen_a2_booklet_v1';
+    const CANVAS_KEY = 'sing_watch_listen_a2_family_canvas_v1';
+
+    // Exact 8 Likert Items from Page 8 of PDF
+    const LIKERT_ITEMS = [
+      { id: 'likert_1', area: 'Instructions', sentence: 'The instructions were easy to understand.' },
+      { id: 'likert_2', area: 'Songs', sentence: 'The songs were easy for me to follow.' },
+      { id: 'likert_3', area: 'Songs', sentence: 'I liked the topics: family, daily life and school.' },
+      { id: 'likert_4', area: 'Listening activities', sentence: 'The questions before the video helped me.' },
+      { id: 'likert_5', area: 'Listening activities', sentence: 'The questions while I listened helped me find information.' },
+      { id: 'likert_6', area: 'Listening activities', sentence: 'The questions after the video helped me use new words.' },
+      { id: 'likert_7', area: 'Shadowing', sentence: 'Repeating with the audio helped me with pronunciation.' },
+      { id: 'likert_8', area: 'Shadowing', sentence: 'Repeating with the audio helped me hear the words.' }
+    ];
+
+    // Render Likert Table Rows
+    function renderLikertTable() {
+      const tbody = document.getElementById('likertTableBody');
+      tbody.innerHTML = LIKERT_ITEMS.map((item, idx) => {
+        const bgClass = idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white';
+        const radios = [1, 2, 3, 4, 5].map(num => `
+          <label class="cursor-pointer inline-block">
+            <input type="radio" name="${item.id}" value="${num}" data-save="${item.id}" class="likert-radio sr-only" />
+            <span class="likert-label inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm transition hover:border-indigo-400">
+              ${num}
+            </span>
+          </label>
+        `).join('');
+
+        return `
+          <tr class="${bgClass}">
+            <td class="p-3.5 font-semibold text-purple-900 text-xs sm:text-sm">${item.area}</td>
+            <td class="p-3.5 text-slate-800">${item.sentence}</td>
+            <td class="p-3.5">
+              <div class="flex items-center justify-center gap-1.5 sm:gap-2">
+                ${radios}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Toast Notification Helper
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+      icon.textContent = isError ? '⚠️' : '✓';
+      icon.className = isError ? 'text-amber-400 text-lg font-bold' : 'text-emerald-400 text-lg font-bold';
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    // Navigation Tabs
+    function switchTab(tabName) {
+      const pills = document.querySelectorAll('.nav-pill');
+      pills.forEach(p => {
+        if (p.dataset.tab === tabName) {
+          p.classList.add('bg-slate-900', 'text-white');
+          p.classList.remove('text-slate-600');
+        } else {
+          p.classList.remove('bg-slate-900', 'text-white');
+          p.classList.add('text-slate-600');
+        }
+      });
+
+      const sections = ['unit1', 'unit2', 'unit3', 'questionnaire', 'teacher'];
+      sections.forEach(sec => {
+        const el = document.getElementById(`section-${sec}`);
+        if (!el) return;
+        if (tabName === 'all') {
+          // Show all student units & questionnaire, keep teacher guide tucked away unless requested
+          if (sec === 'teacher') {
+            el.classList.add('hidden');
+          } else {
+            el.classList.remove('hidden');
+          }
+        } else {
+          if (sec === tabName) {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Auto-Save & Load Logic
+    function saveAllState() {
+      const data = {};
+      document.querySelectorAll('[data-save]').forEach(el => {
+        const key = el.dataset.save;
+        if (el.type === 'checkbox') {
+          data[key] = el.checked;
+        } else if (el.type === 'radio') {
+          if (el.checked) data[key] = el.value;
+        } else {
+          data[key] = el.value;
+        }
+      });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Storage unavailable', e);
+      }
+      updateCompletionProgress();
+    }
+
+    function loadAllState() {
+      let data = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) data = JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not load saved state', e);
+      }
+
+      document.querySelectorAll('[data-save]').forEach(el => {
+        const key = el.dataset.save;
+        if (data[key] === undefined) return;
+        if (el.type === 'checkbox') {
+          el.checked = Boolean(data[key]);
+        } else if (el.type === 'radio') {
+          el.checked = (el.value === String(data[key]));
+        } else {
+          el.value = data[key];
+        }
+      });
+
+      // Default today's date if empty
+      const dateInput = document.getElementById('studentDate');
+      if (dateInput && !dateInput.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+      }
+
+      updateCompletionProgress();
+    }
+
+    // Calculate Student Completion Percentage
+    function updateCompletionProgress() {
+      // Count text inputs, textareas, number inputs, and Likert radio groups (excluding teacher checkboxes)
+      const textFields = Array.from(document.querySelectorAll('input[type="text"][data-save], input[type="number"][data-save], textarea[data-save]'));
+      const filledTexts = textFields.filter(el => el.value.trim().length > 0).length;
+
+      let filledLikert = 0;
+      LIKERT_ITEMS.forEach(item => {
+        if (document.querySelector(`input[name="${item.id}"]:checked`)) {
+          filledLikert++;
+        }
+      });
+
+      const totalItems = textFields.length + LIKERT_ITEMS.length;
+      const completedItems = filledTexts + filledLikert;
+      const pct = totalItems > 0 ? Math.min(100, Math.round((completedItems / totalItems) * 100)) : 0;
+
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    // Drawing Canvas Setup (Unit 1: Draw your family)
+    let canvas, ctx, isDrawing = false, brushColor = '#0F172A';
+
+    function initFamilyCanvas() {
+      canvas = document.getElementById('familyCanvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        // Preserve existing drawing on resize
+        const temp = canvas.toDataURL();
+        canvas.width = rect.width || 400;
+        canvas.height = rect.height || 224;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const savedImg = localStorage.getItem(CANVAS_KEY) || temp;
+        if (savedImg && savedImg.startsWith('data:image')) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          img.src = savedImg;
+        }
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        isDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineWidth = brushColor === '#FFFFFF' ? 16 : 3.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = brushColor;
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function endDraw() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        ctx.closePath();
+        try {
+          localStorage.setItem(CANVAS_KEY, canvas.toDataURL());
+        } catch (err) {}
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+    }
+
+    function setBrushColor(color) {
+      brushColor = color;
+    }
+
+    function clearFamilyCanvas() {
+      if (!canvas || !ctx) return;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      localStorage.removeItem(CANVAS_KEY);
+      showToast('Drawing pad cleared.');
+    }
+
+    // Generate Formatted Student Report for Submission
+    function buildStudentReport() {
+      const val = (key) => {
+        const el = document.querySelector(`[data-save="${key}"]`);
+        return el && el.value.trim() ? el.value.trim() : '(no answer)';
+      };
+      const chk = (key) => {
+        const el = document.querySelector(`[data-save="${key}"]`);
+        return el && el.checked ? '[x]' : '[ ]';
+      };
+
+      const name = val('studentName');
+      const group = val('studentClass');
+      const date = val('studentDate');
+
+      const likertSummary = LIKERT_ITEMS.map((item, idx) => {
+        const checked = document.querySelector(`input[name="${item.id}"]:checked`);
+        const score = checked ? `${checked.value}/5` : 'Not answered';
+        return `  ${idx + 1}. [${item.area}] ${item.sentence} -> ${score}`;
+      }).join('\n');
+
+      return `============================================================
+SING, WATCH, LISTEN: A2 VIDEO-SONG BOOKLET (STUDENT ANSWERS)
+============================================================
+Student Name: ${name}
+Class / Group: ${group}
+Date: ${date}
+Completion: ${document.getElementById('progressPercent').textContent}
+
+------------------------------------------------------------
+UNIT 1: FAMILY ("What is a family?")
+------------------------------------------------------------
+[Before listening]
+1. Song prediction: ${val('u1_pre_1')}
+2. Who is in your family: ${val('u1_pre_2')}
+3. Video/singer prediction: ${val('u1_pre_3')}
+4. Known vs. new key words: ${val('u1_pre_4')}
+
+[While listening: first time]
+1. What is the song about: ${val('u1_w1_1')}
+2. Who/what do you see: ${val('u1_w1_2')}
+3. Prediction check: ${val('u1_w1_3')}
+
+[While listening: second time]
+1. Family words heard (3+): ${val('u1_w2_1')}
+2. First family member seen/heard: ${val('u1_w2_2')}
+3. One kind or different families: ${val('u1_w2_3')}
+4. Word/phrase liked or difficult: ${val('u1_w2_4')}
+
+[Shadowing]
+Steps completed: ${chk('u1_sh_1')} Listen 2x | ${chk('u1_sh_2')} Whisper | ${chk('u1_sh_3')} Out loud | ${chk('u1_sh_4')} Partner tip
+Notes/Phrases: ${val('u1_sh_phrases')}
+
+[After listening]
+1. What is a family: ${val('u1_post_1')}
+2. Same vs. different from video: ${val('u1_post_2')}
+3. Live with & weekend activities: ${val('u1_post_3')}
+4. Family drawing sentences:
+   - ${val('u1_draw_s1')}
+   - ${val('u1_draw_s2')}
+   - ${val('u1_draw_s3')}
+5. Funniest or kindest person: ${val('u1_post_5')}
+
+[Unit 1 Can-do check]
+${chk('u1_cando_1')} Say what the song is about
+${chk('u1_cando_2')} Find 3 important words
+${chk('u1_cando_3')} Answer simple questions about the song
+${chk('u1_cando_4')} Say a short sentence about my own life
+
+------------------------------------------------------------
+UNIT 2: DAILY LIFE ("This is the way")
+------------------------------------------------------------
+[Before listening]
+1. Morning routine: ${val('u2_pre_1')}
+2. First & last action: ${val('u2_pre_2')}
+3. Video prediction: ${val('u2_pre_3')}
+4. Key words done every day: ${val('u2_pre_4')}
+
+[While listening: first time]
+1. What is the song about: ${val('u2_w1_1')}
+2. Morning, afternoon or night: ${val('u2_w1_2')}
+3. Actions seen in video: ${val('u2_w1_3')}
+
+[While listening: second time]
+1. Morning actions heard (3+): ${val('u2_w2_1')}
+2. Order in video: wash(#${val('u2_ord_wash')}), brush teeth(#${val('u2_ord_teeth')}), get dressed(#${val('u2_ord_dressed')}), go to school(#${val('u2_ord_school')}) | Extra: ${val('u2_w2_2_extra')}
+3. Actions you do vs. don't do: ${val('u2_w2_3')}
+4. New action in English: ${val('u2_w2_4')}
+
+[Shadowing]
+Steps completed: ${chk('u2_sh_1')} Listen 2x | ${chk('u2_sh_2')} Whisper | ${chk('u2_sh_3')} Out loud | ${chk('u2_sh_4')} Action movement
+
+[After listening]
+1. First, then, after that: ${val('u2_post_1')}
+2. Wake-up times (school vs. Saturday): ${val('u2_post_2')}
+3. Same vs. different from video: ${val('u2_post_3')}
+4. My morning in 4 sentences:
+   - First, ${val('u2_seq_1')}
+   - Then, ${val('u2_seq_2')}
+   - After that, ${val('u2_seq_3')}
+   - Finally, ${val('u2_seq_4')}
+5. Favourite part of the day: ${val('u2_post_5')}
+
+[Unit 2 Can-do check]
+${chk('u2_cando_1')} Say what the song is about
+${chk('u2_cando_2')} Find 3 important words
+${chk('u2_cando_3')} Answer simple questions about the song
+${chk('u2_cando_4')} Say a short sentence about my own life
+
+------------------------------------------------------------
+UNIT 3: SCHOOL ("Quiet, please")
+------------------------------------------------------------
+[Before listening]
+1. Classroom objects & school bag: ${val('u3_pre_1')}
+2. Teacher phrases in class: ${val('u3_pre_2')}
+3. What teacher wants: ${val('u3_pre_3')}
+4. Video prediction: ${val('u3_pre_4')}
+
+[While listening: first time]
+1. What is the song about: ${val('u3_w1_1')}
+2. Where are the people: ${val('u3_w1_2')}
+3. Who is talking/singing: ${val('u3_w1_3')}
+
+[While listening: second time]
+1. Classroom objects/words heard (3+): ${val('u3_w2_1')}
+2. What teacher wants students to do: ${val('u3_w2_2')}
+3. What students do: ${val('u3_w2_3')}
+4. Phrase used in own class: ${val('u3_w2_4')}
+
+[Shadowing]
+Steps completed: ${chk('u3_sh_1')} Listen 2x | ${chk('u3_sh_2')} Whisper | ${chk('u3_sh_3')} Out loud | ${chk('u3_sh_4')} Teacher/Student role
+
+[After listening]
+1. Classroom same vs. different: ${val('u3_post_1')}
+2. Two classroom rules: ${val('u3_post_2')}
+3. Favourite subject & why: ${val('u3_post_3')}
+4. In school bag today: ${val('u3_post_4')}
+5. Role-play phrases: ${val('u3_rp_1')} | ${val('u3_rp_2')} | ${val('u3_rp_3')}
+
+[Unit 3 Can-do check]
+${chk('u3_cando_1')} Say what the song is about
+${chk('u3_cando_2')} Find 3 important words
+${chk('u3_cando_3')} Answer simple questions about the song
+${chk('u3_cando_4')} Say a short sentence about my own life
+
+------------------------------------------------------------
+STUDENT QUESTIONNAIRE (1 = Strongly disagree ... 5 = Strongly agree)
+------------------------------------------------------------
+${likertSummary}
+
+[Open Questions]
+1. Which song did you like most? Why?
+   ${val('q_open_1')}
+2. What was difficult for you in the songs or activities?
+   ${val('q_open_2')}
+3. What would you change to make the activities better?
+   ${val('q_open_3')}
+============================================================`;
+    }
+
+    // Export / Submit Modal Actions
+    function openSubmitModal() {
+      const report = buildStudentReport();
+      document.getElementById('exportPreviewText').value = report;
+      document.getElementById('submitModal').classList.remove('hidden');
+    }
+
+    document.getElementById('closeSubmitModal').addEventListener('click', () => {
+      document.getElementById('submitModal').classList.add('hidden');
+    });
+
+    function copyAnswersToClipboard() {
+      const textarea = document.getElementById('exportPreviewText');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('All answers copied to clipboard! Ready to paste & send.');
+      } catch (err) {
+        showToast('Please select the text and press Ctrl+C / Cmd+C to copy.', true);
+      }
+    }
+
+    function downloadTxtReport() {
+      const text = document.getElementById('exportPreviewText').value;
+      const studentName = (document.getElementById('studentName').value.trim() || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sing_Watch_Listen_Answers_${studentName}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Answers downloaded as .TXT file!');
+    }
+
+    function sendViaEmail() {
+      const studentName = document.getElementById('studentName').value.trim() || 'Student';
+      const studentClass = document.getElementById('studentClass').value.trim() || 'A2 Class';
+      const subject = encodeURIComponent(`A2 Video-Song Booklet Answers - ${studentName} (${studentClass})`);
+      const body = encodeURIComponent(document.getElementById('exportPreviewText').value);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function printBooklet() {
+      document.getElementById('submitModal').classList.add('hidden');
+      // Show all student sections before printing
+      switchTab('all');
+      setTimeout(() => {
+        window.print();
+      }, 200);
+    }
+
+    // Reset Confirmation Modal
+    function confirmResetAll() {
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(CANVAS_KEY);
+      document.querySelectorAll('[data-save]').forEach(el => {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.checked = false;
+        } else {
+          el.value = '';
+        }
+      });
+      clearFamilyCanvas();
+      updateCompletionProgress();
+      document.getElementById('confirmModal').classList.add('hidden');
+      showToast('All booklet answers have been cleared.');
+    });
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLikertTable();
+      loadAllState();
+      initFamilyCanvas();
+
+      // Attach auto-save listeners to all inputs
+      document.body.addEventListener('input', (e) => {
+        if (e.target && e.target.hasAttribute('data-save')) {
+          saveAllState();
+        }
+      });
+      document.body.addEventListener('change', (e) => {
+        if (e.target && e.target.hasAttribute('data-save')) {
+          saveAllState();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
