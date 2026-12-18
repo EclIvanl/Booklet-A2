@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 3 · School: Quiet, please — Sing, Watch, Listen</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="unit-topbar">
+      <span class="badge-level">CEFR A2 · Sing, Watch, Listen</span>
+      <span class="badge-session">Unit 3 · School</span>
+    </div>
+
+    <!-- COVER SCREEN (ONLY PRESENTATION + STUDENT INFO) -->
+    <section class="cover-card" id="coverSection">
+      <div class="cover-hero theme-school">
+        <div>
+          <span class="cover-kicker">Interactive Video-Song Lesson</span>
+          <h1>Quiet, please</h1>
+          <p>Listen for classroom objects and teacher instructions, shadow stress patterns, and talk about your school.</p>
+        </div>
+        <div class="cover-art">
+          <svg viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="25" y="25" width="190" height="150" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+  <rect x="52" y="54" width="136" height="84" rx="12" fill="#0F172A" stroke="#FCD34D" stroke-width="4"/>
+  <path d="M74 82h60M74 102h90M74 120h42" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="164" cy="120" r="8" fill="#34D399"/>
+  <rect x="92" y="148" width="56" height="10" rx="5" fill="#FB923C"/>
+</svg>
+        </div>
+      </div>
+      <div class="cover-body">
+        <div class="profile-grid">
+          <div class="input-group">
+            <label for="student_name">Your Full Name</label>
+            <input type="text" id="student_name" placeholder="e.g., Carlos Mendoza" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label for="student_group">Class / Grade</label>
+            <input type="text" id="student_group" placeholder="e.g., 10th Grade - A" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label for="student_date">Date</label>
+            <input type="date" id="student_date" />
+          </div>
+        </div>
+        <button type="button" class="btn-start" onclick="startActivity()">Start Activity →</button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY AREA -->
+    <main class="activity-area" id="activitySection">
+      <div class="student-strip">
+        <div><strong>Student:</strong> <span id="display_name"></span> · <strong>Class:</strong> <span id="display_group"></span></div>
+        <div style="color:var(--teal); font-weight:700;">● Active Session</div>
+      </div>
+
+      <div class="video-banner">
+        <div>
+          <div style="font-size:0.78rem; color:#FCD34D; font-weight:700; text-transform:uppercase;">Official Video Resource</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:1.15rem; font-weight:700;">Quiet, please — British Council</div>
+        </div>
+        <a href="https://learnenglishkids.britishcouncil.org/listen-watch/songs/quiet-please" target="_blank" rel="noopener noreferrer">▶ Watch Video</a>
+      </div>
+
+      
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">1</div><h2>Before Listening</h2></div>
+    <span class="stage-time">5 minutes</span>
+  </div>
+  <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:0.5rem;">Tap the words you already know:</p>
+  <div class="vocab-chips">
+    <span class="vocab-chip">classroom</span><span class="vocab-chip">teacher</span>
+    <span class="vocab-chip">book</span><span class="vocab-chip">pencil</span>
+    <span class="vocab-chip">desk</span><span class="vocab-chip">quiet</span>
+    <span class="vocab-chip">listen</span><span class="vocab-chip">homework</span>
+  </div>
+  <div class="q-block">
+    <label>1. Write two phrases your teacher says in class:</label>
+    <input type="text" data-q="U3 Before 1: Teacher phrases" placeholder="1) ... 2) ..." />
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">2</div><h2>While Listening: First Time</h2></div>
+    <span class="stage-time">5 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>1. Where are the people? Who is singing (teacher, students, or both)?</label>
+    <input type="text" data-q="U3 While1 1: Setting & singers" placeholder="Write your answer..." />
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">3</div><h2>While Listening: Second Time</h2></div>
+    <span class="stage-time">10 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>1. Write 3 classroom objects or instructions you hear:</label>
+    <input type="text" data-q="U3 While2 1: Classroom words" placeholder="e.g., book, quiet..." />
+  </div>
+  <div class="q-block">
+    <label>2. What does the teacher want the students to do?</label>
+    <textarea data-q="U3 While2 2: Teacher instructions" placeholder="The teacher wants them to..."></textarea>
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">4</div><h2>Shadowing &amp; Stress</h2></div>
+    <span class="stage-time">10 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>Write 3 phrases you shadowed copying the strong stress:</label>
+    <input type="text" data-q="U3 Shadowing Phrases" placeholder="1) ... 2) ... 3) ..." />
+  </div>
+  <div class="check-list">
+    <label class="check-item"><input type="checkbox" data-q="U3 Shadow Step 1" /> I listened twice silently.</label>
+    <label class="check-item"><input type="checkbox" data-q="U3 Shadow Step 2" /> I practiced the strong stress out loud.</label>
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">5</div><h2>After Listening</h2></div>
+    <span class="stage-time">10 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>1. Write two rules in your class:</label>
+    <input type="text" data-q="U3 After 1: Class rules" placeholder="1) ... 2) ..." />
+  </div>
+  <div class="q-block">
+    <label>2. What is your favorite subject and why?</label>
+    <textarea data-q="U3 After 2: Favorite subject" placeholder="My favorite subject is... because..."></textarea>
+  </div>
+</section>
+
+
+      <section class="submit-box">
+        <h3>Ready to finish?</h3>
+        <p>Click the button below to save and send all your answers to your teacher automatically.</p>
+        <button type="button" id="submitBtn" class="btn-submit-one" onclick="submitUnit('Unit 3: School')">
+          Submit My Answers
+        </button>
+      </section>
+    </main>
+
+    <!-- THANK YOU SCREEN -->
+    <section class="done-card" id="doneSection">
+      <div class="done-icon">✓</div>
+      <h2>Great job!</h2>
+      <p>Your answers for <strong>Unit 3: School</strong> have been saved and sent to your teacher. Another student can now reload this page to start with a blank worksheet.</p>
+      <button type="button" class="btn-start" style="max-width:280px;" onclick="location.reload()">New Student / Reload</button>
+    </section>
+  </div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>

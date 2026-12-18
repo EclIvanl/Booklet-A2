@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 1 · Family: What is a family? — Sing, Watch, Listen</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="unit-topbar">
+      <span class="badge-level">CEFR A2 · Sing, Watch, Listen</span>
+      <span class="badge-session">Unit 1 · Family</span>
+    </div>
+
+    <!-- COVER SCREEN (ONLY PRESENTATION + STUDENT INFO) -->
+    <section class="cover-card" id="coverSection">
+      <div class="cover-hero ">
+        <div>
+          <span class="cover-kicker">Interactive Video-Song Lesson</span>
+          <h1>What is a family?</h1>
+          <p>Explore family members, practice listening and shadowing, and share who is in your family.</p>
+        </div>
+        <div class="cover-art">
+          <svg viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="30" width="200" height="145" rx="22" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+  <circle cx="80" cy="82" r="20" fill="#FCD34D"/>
+  <path d="M46 148c0-18.778 15.222-34 34-34s34 15.222 34 34" fill="#38BDF8"/>
+  <circle cx="155" cy="76" r="22" fill="#FB923C"/>
+  <path d="M118 148c0-20.435 16.565-37 37-37s37 16.565 37 37" fill="#34D399"/>
+  <circle cx="118" cy="108" r="14" fill="#FDE68A"/>
+  <path d="M96 154c0-12.15 9.85-22 22-22s22 9.85 22 22" fill="#F472B6"/>
+  <circle cx="192" cy="48" r="12" fill="#EA580C"/>
+  <path d="M188 48l3 3 6-6" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+        </div>
+      </div>
+      <div class="cover-body">
+        <div class="profile-grid">
+          <div class="input-group">
+            <label for="student_name">Your Full Name</label>
+            <input type="text" id="student_name" placeholder="e.g., Carlos Mendoza" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label for="student_group">Class / Grade</label>
+            <input type="text" id="student_group" placeholder="e.g., 10th Grade - A" autocomplete="off" />
+          </div>
+          <div class="input-group">
+            <label for="student_date">Date</label>
+            <input type="date" id="student_date" />
+          </div>
+        </div>
+        <button type="button" class="btn-start" onclick="startActivity()">Start Activity →</button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY AREA -->
+    <main class="activity-area" id="activitySection">
+      <div class="student-strip">
+        <div><strong>Student:</strong> <span id="display_name"></span> · <strong>Class:</strong> <span id="display_group"></span></div>
+        <div style="color:var(--teal); font-weight:700;">● Active Session</div>
+      </div>
+
+      <div class="video-banner">
+        <div>
+          <div style="font-size:0.78rem; color:#FCD34D; font-weight:700; text-transform:uppercase;">Official Video Resource</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:1.15rem; font-weight:700;">What is a family? — British Council</div>
+        </div>
+        <a href="https://learnenglishkids.britishcouncil.org/listen-watch/songs/what-family" target="_blank" rel="noopener noreferrer">▶ Watch Video</a>
+      </div>
+
+      
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">1</div><h2>Before Listening</h2></div>
+    <span class="stage-time">5 minutes</span>
+  </div>
+  <p style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:0.5rem;">Tap the words you already know:</p>
+  <div class="vocab-chips">
+    <span class="vocab-chip">mother</span><span class="vocab-chip">father</span>
+    <span class="vocab-chip">parents</span><span class="vocab-chip">sister</span>
+    <span class="vocab-chip">brother</span><span class="vocab-chip">grandmother</span>
+    <span class="vocab-chip">grandfather</span><span class="vocab-chip">family</span>
+  </div>
+  <div class="q-block">
+    <label>1. What do you think this song is about?</label>
+    <input type="text" data-q="U1 Before 1: Prediction" placeholder="Write a short idea..." />
+  </div>
+  <div class="q-block">
+    <label>2. Who is in your family?</label>
+    <input type="text" data-q="U1 Before 2: Who is in your family" placeholder="e.g., My mother, my brother and I..." />
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">2</div><h2>While Listening: First Time</h2></div>
+    <span class="stage-time">5 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>1. What is the main idea of the song?</label>
+    <textarea data-q="U1 While1 1: Main idea" placeholder="One short sentence..."></textarea>
+  </div>
+  <div class="q-block">
+    <label>2. Was your prediction right? Why?</label>
+    <input type="text" data-q="U1 While1 2: Prediction check" placeholder="Yes/No, because..." />
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">3</div><h2>While Listening: Second Time</h2></div>
+    <span class="stage-time">10 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>1. Write 3 or more family words you hear:</label>
+    <input type="text" data-q="U1 While2 1: Family words heard" placeholder="e.g., mother, sister..." />
+  </div>
+  <div class="q-block">
+    <label>2. Does the song show one kind of family or different families?</label>
+    <textarea data-q="U1 While2 2: Different families" placeholder="Explain briefly..."></textarea>
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">4</div><h2>Shadowing Practice</h2></div>
+    <span class="stage-time">10 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>Write 3 short phrases from the song you practiced:</label>
+    <input type="text" data-q="U1 Shadowing Phrases" placeholder="1) ... 2) ... 3) ..." />
+  </div>
+  <div class="check-list">
+    <label class="check-item"><input type="checkbox" data-q="U1 Shadow Step 1" /> I listened twice without speaking.</label>
+    <label class="check-item"><input type="checkbox" data-q="U1 Shadow Step 2" /> I whispered along with the singer's rhythm.</label>
+    <label class="check-item"><input type="checkbox" data-q="U1 Shadow Step 3" /> I spoke out loud at the same time as the audio.</label>
+  </div>
+</section>
+
+<section class="stage-card">
+  <div class="stage-head">
+    <div class="stage-head-left"><div class="stage-num">5</div><h2>After Listening</h2></div>
+    <span class="stage-time">10 minutes</span>
+  </div>
+  <div class="q-block">
+    <label>1. What is a family in your own words?</label>
+    <textarea data-q="U1 After 1: Own definition" placeholder="A family is..."></textarea>
+  </div>
+  <div class="q-block">
+    <label>2. Write 3 short sentences about your family:</label>
+    <textarea data-q="U1 After 2: 3 sentences" placeholder="1. I have...&#10;2. My...&#10;3. We..."></textarea>
+  </div>
+</section>
+
+
+      <section class="submit-box">
+        <h3>Ready to finish?</h3>
+        <p>Click the button below to save and send all your answers to your teacher automatically.</p>
+        <button type="button" id="submitBtn" class="btn-submit-one" onclick="submitUnit('Unit 1: Family')">
+          Submit My Answers
+        </button>
+      </section>
+    </main>
+
+    <!-- THANK YOU SCREEN -->
+    <section class="done-card" id="doneSection">
+      <div class="done-icon">✓</div>
+      <h2>Great job!</h2>
+      <p>Your answers for <strong>Unit 1: Family</strong> have been saved and sent to your teacher. Another student can now reload this page to start with a blank worksheet.</p>
+      <button type="button" class="btn-start" style="max-width:280px;" onclick="location.reload()">New Student / Reload</button>
+    </section>
+  </div>
+
+  <script src="app.js?v=2"></script>
+</body>
+</html>
