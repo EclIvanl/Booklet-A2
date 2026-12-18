@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sing, Watch, Listen — CEFR A2 Booklet</title>
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <style>
+    .index-hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #0F766E 100%);
+      color: #FFFFFF;
+      padding: 2.75rem 2.25rem;
+      border-radius: 24px 24px 0 0;
+      text-align: center;
+    }
+    .index-hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .index-hero p {
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 520px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.15rem;
+      padding: 2rem;
+      background: var(--surface);
+      border-radius: 0 0 24px 24px;
+    }
+    .unit-link-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--ink);
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 1.4rem;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .unit-link-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-light);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .unit-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      background: #CCFBF1;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    .unit-link-card h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.35rem;
+    }
+    .unit-link-card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 1.1rem;
+    }
+    .unit-cta {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="unit-topbar">
+      <span class="badge-level">CEFR A2 · Sing, Watch, Listen</span>
+      <span class="badge-session">Lesson Hub</span>
+    </div>
+
+    <div class="cover-card">
+      <div class="index-hero">
+        <span class="cover-kicker">Interactive Video-Song Units</span>
+        <h1>Sing, Watch, Listen</h1>
+        <p>Select your weekly lesson below to start your listening and shadowing activity.</p>
+      </div>
+
+      <div class="units-grid">
+        <a href="unit1-family.html" class="unit-link-card">
+          <div>
+            <span class="unit-tag">Unit 1 · Family</span>
+            <h2>What is a family?</h2>
+            <p>Family vocabulary, listening comprehension, and shadowing practice.</p>
+          </div>
+          <span class="unit-cta">Open Unit 1 →</span>
+        </a>
+
+        <a href="unit2-daily-life.html" class="unit-link-card">
+          <div>
+            <span class="unit-tag">Unit 2 · Daily Life</span>
+            <h2>This is the way</h2>
+            <p>Morning routines, action ordering, and rhythm shadowing.</p>
+          </div>
+          <span class="unit-cta">Open Unit 2 →</span>
+        </a>
+
+        <a href="unit3-school.html" class="unit-link-card">
+          <div>
+            <span class="unit-tag">Unit 3 · School</span>
+            <h2>Quiet, please</h2>
+            <p>Classroom objects, instructions, and stress-pattern shadowing.</p>
+          </div>
+          <span class="unit-cta">Open Unit 3 →</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
