@@ -31,7 +31,6 @@ body {
   padding: 2rem 1.25rem 4rem;
 }
 
-/* Top Minimal Bar (NO links to other units) */
 .unit-topbar {
   display: flex;
   align-items: center;
@@ -59,7 +58,6 @@ body {
   border-radius: 999px;
 }
 
-/* Interactive Cover / Welcome Screen */
 .cover-card {
   background: var(--surface);
   border-radius: 24px;
@@ -174,7 +172,6 @@ body {
   transform: translateY(-2px);
 }
 
-/* Activity Section (Hidden until Start) */
 .activity-area {
   display: none;
   animation: fadeIn 0.35s ease;
@@ -191,7 +188,7 @@ body {
   border-left: 5px solid var(--teal);
   border-radius: 12px;
   padding: 0.85rem 1.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -348,27 +345,6 @@ body {
   accent-color: var(--teal);
 }
 
-.order-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.65rem;
-}
-.order-item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  padding: 0.55rem 0.8rem;
-  border-radius: 10px;
-}
-.order-item input {
-  width: 50px !important;
-  text-align: center;
-  font-weight: 700;
-}
-
-/* Single Submit Box */
 .submit-box {
   background: var(--ink);
   color: #fff;
@@ -409,7 +385,6 @@ body {
   transform: none;
 }
 
-/* Thank You Screen */
 .done-card {
   display: none;
   background: var(--surface);
@@ -449,4 +424,311 @@ body {
   }
   .cover-art svg { max-width: 170px; }
   .cover-hero h1 { font-size: 1.75rem; }
+  .shadow-card { flex-direction: column; align-items: flex-start; }
+}
+
+/* =========================================================
+   GAMIFICATION & INTERACTIVE MISSION LAYER (v3)
+   ========================================================= */
+
+.mission-bar-wrap {
+  background: var(--surface);
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+}
+
+.mission-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.score-pill {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.84rem;
+}
+
+.mission-track {
+  width: 100%;
+  height: 10px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mission-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0F766E, #3B82F6, #EA580C);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.mission-steps {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+/* Interactive Mini-Game Cards */
+.game-box {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  margin: 0.9rem 0 1.25rem;
+}
+
+.game-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.game-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: #DBEAFE;
+  color: #1E40AF;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.game-points {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+/* Tap-to-Catch Word Hunt */
+.catch-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+}
+
+.catch-chip {
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  color: var(--ink);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease, all 0.18s ease;
+}
+
+.catch-chip:hover {
+  border-color: var(--primary-light);
+  transform: translateY(-1px);
+}
+
+.catch-chip.selected {
+  background: #DBEAFE;
+  border-color: #2563EB;
+  color: #1E3A8A;
+}
+
+.catch-chip.correct {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  color: #166534;
+}
+
+.catch-chip.wrong {
+  background: #FEE2E2;
+  border-color: #DC2626;
+  color: #991B1B;
+  animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Quick Trivia Options */
+.trivia-options {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.65rem 0;
+}
+
+.trivia-btn {
+  text-align: left;
+  background: #FFFFFF;
+  border: 2px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.trivia-btn:hover {
+  border-color: var(--primary-light);
+  background: #F0F9FF;
+}
+
+.trivia-btn.selected {
+  border-color: #2563EB;
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.trivia-btn.correct {
+  border-color: #16A34A;
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.trivia-btn.wrong {
+  border-color: #DC2626;
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+/* Check Button & Instant Feedback */
+.btn-check {
+  background: var(--primary);
+  color: #FFFFFF;
+  border: none;
+  padding: 0.55rem 1.15rem;
+  border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.btn-check:hover {
+  background: #1D4ED8;
+  transform: translateY(-1px);
+}
+
+.feedback-msg {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  display: none;
+}
+
+.feedback-msg.ok {
+  display: block;
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #86EFAC;
+}
+
+.feedback-msg.warn {
+  display: block;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+}
+
+/* Shadowing Studio Cards */
+.shadow-studio {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.shadow-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+}
+
+.shadow-phrase {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.shadow-phrase span {
+  color: #FCD34D;
+}
+
+.btn-shadow-done {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-shadow-done.done {
+  background: #10B981;
+  border-color: #10B981;
+  color: #052E16;
+}
+
+/* Result Medal Card on Done Screen */
+.medal-box {
+  background: linear-gradient(135deg, #FEF3C7, #FFEDD5);
+  border: 2px solid #F59E0B;
+  border-radius: 16px;
+  padding: 1.15rem 1.5rem;
+  max-width: 360px;
+  margin: 0 auto 1.25rem;
+}
+
+.medal-score {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #92400E;
+}
+
+.medal-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #B45309;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
