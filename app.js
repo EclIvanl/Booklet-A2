@@ -1,6 +1,5 @@
 // =========================================================================
-// PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT (entre comillas)
-const GOOGLE_SHEETS_WEBHOOK_URL = "";
+const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyo05LKj4RQenteEUaCixxBTCzaKQ0RAi-p9QnHeBXeiKFdmegFHq6UjeItZ9dExKaw/exec";
 // =========================================================================
 
 // Limpia cualquier dato antiguo del navegador al cargar la página
